@@ -53,7 +53,13 @@ jobs:
             echo "::error::Permanent Android signing secrets are missing. Configure all four ANDROID_KEYSTORE_* secrets before building a release APK."
             exit 1
           fi
-          echo "$KS" | base64 -d > android/app/upload-keystore.jks
+          # Tolerate values pasted as NAME=value, with spaces or line breaks.
+          clean() { printf '%s' "$1" | tr -d ' \r\n\t' | sed -E 's/^[A-Z0-9_]+=//'; }
+          KS="$(clean "$KS")"; KSP="$(clean "$KSP")"; KA="$(clean "$KA")"; KP="$(clean "$KP")"
+          printf '%s' "$KS" | base64 -d > android/app/upload-keystore.jks || {
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64. Re-copy only the value after the = sign."
+            exit 1
+          }
           STORE_PW="$KSP"; KEY_PW="$KP"; ALIAS="$KA"
           keytool -list -keystore android/app/upload-keystore.jks -storepass "$STORE_PW" -alias "$ALIAS" >/dev/null
           echo "REAL_KEY=true" >> "$GITHUB_ENV"
