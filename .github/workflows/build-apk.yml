@@ -1,4 +1,4 @@
-
+```yaml
 name: Build Android APK
 
 on:
@@ -84,7 +84,7 @@ jobs:
             echo "storePassword=$KSP"
             echo "keyPassword=$KP"
             echo "keyAlias=$KA"
-            echo "storeFile=upload-keystore.jks"
+            echo "storeFile=app/upload-keystore.jks"
           } > android/key.properties
 
       - name: Install dependencies
@@ -136,3 +136,4 @@ jobs:
           name: Anjezli Build ${{ github.run_number }}
           prerelease: true
           files: anjezli-${{ github.run_number }}.apk
+```
