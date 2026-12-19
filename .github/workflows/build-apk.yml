@@ -44,6 +44,9 @@ jobs:
 
           python3 scripts/generate_firebase_options.py android/app/google-services.json
 
+          if [ -n "$GS" ]; then echo "SOURCE: GitHub Secret GOOGLE_SERVICES_JSON_BASE64"; else echo "SOURCE: firebase/google-services.json"; fi
+          echo "API key used starts with: $(grep -o 'AIzaSy.\{6\}' android/app/google-services.json | head -1)"
+
       - name: Prepare signing key
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -135,4 +138,3 @@ jobs:
           name: Anjezli Build ${{ github.run_number }}
           prerelease: true
           files: anjezli-${{ github.run_number }}.apk
-```
