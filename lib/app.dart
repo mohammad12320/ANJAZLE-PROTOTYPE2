@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/theme_controller.dart';
 import 'core/ui/motion.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'features/auth/auth_screen.dart';
@@ -132,7 +133,9 @@ class AnjezliApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (context, themeMode, _) => MaterialApp(
       title: 'أنجز لي',
       debugShowCheckedModeBanner: false,
       navigatorKey: NotificationService.navigatorKey,
@@ -146,7 +149,7 @@ class AnjezliApp extends StatelessWidget {
       ],
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
       builder: (context, child) {
         ErrorWidget.builder = (FlutterErrorDetails details) => Scaffold(
@@ -170,6 +173,7 @@ class AnjezliApp extends StatelessWidget {
         return child ?? const SizedBox.shrink();
       },
       home: const _AuthGate(),
+    ),
     );
   }
 }
