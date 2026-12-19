@@ -3,7 +3,6 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -68,37 +67,16 @@ Future<void> main() async {
     debugPrint('APP CHECK WARNING: $e');
   }
 
-  // 4. Crashlytics initialization
-  try {
-    await FirebaseCrashlytics.instance
-        .setCrashlyticsCollectionEnabled(!kDebugMode);
-
-    debugPrint('Firebase Crashlytics activated.');
-  } catch (e) {
-    debugPrint('CRASHLYTICS WARNING: $e');
-  }
-
   // 5. Start application
   runApp(const AnjezliApp());
 }
 
-// Safely record errors without crashing the application.
 Future<void> _recordCrash(
   Object error,
   StackTrace stack, {
   required bool fatal,
 }) async {
-  try {
-    if (Firebase.apps.isEmpty) return;
-
-    await FirebaseCrashlytics.instance.recordError(
-      error,
-      stack,
-      fatal: fatal,
-    );
-  } catch (e) {
-    debugPrint('Crashlytics recording unavailable: $e');
-  }
+  debugPrint('APP ERROR: $error\n$stack');
 }
 
 // Firebase initialization error screen.
