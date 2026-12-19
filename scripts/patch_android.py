@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 Anjezli Android Project Patcher
@@ -205,10 +204,6 @@ if settings_text is not None:
             "com.google.gms.google-services",
             'id("com.google.gms.google-services") version "4.4.2" apply false'
         ),
-        (
-            "com.google.firebase.crashlytics",
-            'id("com.google.firebase.crashlytics") version "3.0.2" apply false'
-        ),
     ]
 
     for plugin_id, plugin_line in plugins_to_add:
@@ -265,14 +260,6 @@ if app_text is not None:
                 1
             )
 
-        if 'id("com.google.firebase.crashlytics")' not in app_text:
-
-            app_text = app_text.replace(
-                'id("com.google.gms.google-services")',
-                'id("com.google.gms.google-services")'
-                + '\n    id("com.google.firebase.crashlytics")',
-                1
-            )
 
     # Imports must be before plugins block
     imports = (
@@ -572,4 +559,3 @@ print("2. Verify Google Maps API key.")
 print("3. Run flutter clean.")
 print("4. Run flutter pub get.")
 print("5. Build Android APK.")
-
