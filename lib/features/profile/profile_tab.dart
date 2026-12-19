@@ -5,6 +5,7 @@ import '../../core/config/app_config.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../auth/complete_profile_screen.dart';
 import '../../core/services/notification_service.dart';
+import '../../core/services/theme_controller.dart';
 import '../subscription/subscription_screen.dart';
 import '../../core/services/session.dart';
 import '../../core/utils/friendly_error.dart';
@@ -253,6 +254,30 @@ class ProfileTab extends StatelessWidget {
     }
   }
 
+  void _chooseTheme(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        Widget option(String label, IconData icon, ThemeMode value) => ListTile(
+              leading: Icon(icon),
+              title: Text(label),
+              trailing: ThemeController.mode.value == value ? const Icon(Icons.check) : null,
+              onTap: () {
+                ThemeController.set(value);
+                Navigator.pop(sheetContext);
+              },
+            );
+        return SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            option('نهاري', Icons.light_mode, ThemeMode.light),
+            option('ليلي', Icons.dark_mode, ThemeMode.dark),
+            option('حسب إعدادات الجهاز', Icons.phone_android, ThemeMode.system),
+          ]),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -301,6 +326,19 @@ class ProfileTab extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              ValueListenableBuilder<ThemeMode>(
+                valueListenable: ThemeController.mode,
+                builder: (context, mode, _) => ListTile(
+                  leading: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+                  title: const Text('المظهر'),
+                  subtitle: Text(mode == ThemeMode.dark
+                      ? 'ليلي'
+                      : mode == ThemeMode.light
+                          ? 'نهاري'
+                          : 'حسب إعدادات الجهاز'),
+                  onTap: () => _chooseTheme(context),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.description_outlined),
