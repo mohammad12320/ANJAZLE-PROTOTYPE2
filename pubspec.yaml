@@ -33,6 +33,7 @@ dependencies:
   # Media and Utilities
   image_picker: ^1.1.2
   url_launcher: ^6.3.1
+  shared_preferences: ^2.3.2
   intl: ^0.20.3
   google_fonts: ^6.2.1
 
