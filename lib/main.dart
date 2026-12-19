@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
@@ -152,7 +151,7 @@ class _FirebaseInitErrorApp extends StatelessWidget {
                     ),
                   ),
 
-                  if (kDebugMode) ...[
+                  ...[
                     const SizedBox(height: 24),
                     const Text(
                       'تفاصيل الخطأ:',
