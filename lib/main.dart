@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/services/theme_controller.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -66,6 +67,8 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('APP CHECK WARNING: $e');
   }
+
+  await ThemeController.load();
 
   // 5. Start application
   runApp(const AnjezliApp());
