@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/locale_controller.dart';
 import 'core/services/theme_controller.dart';
 import 'core/ui/motion.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
@@ -133,14 +134,14 @@ class AnjezliApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: ThemeController.mode,
-      builder: (context, themeMode, _) => MaterialApp(
-      title: 'أنجز لي',
+    return ListenableBuilder(
+      listenable: Listenable.merge([ThemeController.mode, LocaleController.locale]),
+      builder: (context, _) => MaterialApp(
+      title: tr('أنجز لي', 'Anjezli'),
       debugShowCheckedModeBanner: false,
       navigatorKey: NotificationService.navigatorKey,
       scaffoldMessengerKey: NotificationService.messengerKey,
-      locale: const Locale('ar'),
+      locale: LocaleController.locale.value,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -149,7 +150,7 @@ class AnjezliApp extends StatelessWidget {
       ],
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
-      themeMode: themeMode,
+      themeMode: ThemeController.mode.value,
       scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
       builder: (context, child) {
         ErrorWidget.builder = (FlutterErrorDetails details) => Scaffold(
