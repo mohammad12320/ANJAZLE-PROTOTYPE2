@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 import '../../core/ui/app_colors.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/widgets.dart';
@@ -290,7 +291,7 @@ class _ProviderTile extends StatelessWidget {
             GradientBadge(
               gradient: AppColors.serviceGradient(p.service),
               size: 54,
-              child: Text(cat.emoji, style: const TextStyle(fontSize: 26)),
+              child: AppGlyph('svc:${cat.id}', size: 26),
             ),
             const SizedBox(width: 12),
             Expanded(
