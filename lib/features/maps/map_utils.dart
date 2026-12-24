@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -209,7 +210,7 @@ class PinMarker extends StatelessWidget {
                 ],
               ),
               child:
-                  Text(label, style: TextStyle(fontSize: selected ? 22 : 18)),
+                  AppGlyph(label, size: selected ? 22 : 18, color: Colors.white),
             ),
             Icon(Icons.arrow_drop_down_rounded, color: color, size: 22),
           ],
