@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'glyph.dart';
 
 import '../../data/models/service_request.dart';
 import 'app_colors.dart';
@@ -172,7 +173,9 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Floaty(child: Text(emoji, style: const TextStyle(fontSize: 64))),
+              Floaty(
+                  child: AppGlyph(emoji,
+                      size: 64, color: Theme.of(context).colorScheme.primary)),
               const SizedBox(height: 14),
               Text(
                 title,
