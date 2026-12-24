@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../core/services/locale_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../core/ui/app_colors.dart';
@@ -33,6 +34,8 @@ class _MainShellState extends State<MainShell> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return widget.homeTab;
 
+    Localizations.localeOf(context); // rebuild when the language changes
+
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance.collection('providers').doc(uid).snapshots(),
       builder: (context, provSnap) {
@@ -46,7 +49,7 @@ class _MainShellState extends State<MainShell> {
         final safeIndex = _index >= pages.length ? 0 : _index;
 
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: LocaleController.isArabic ? TextDirection.rtl : TextDirection.ltr,
           child: Scaffold(
             body: _TabTransition(
               index: safeIndex,
@@ -59,30 +62,30 @@ class _MainShellState extends State<MainShell> {
                     .where((r) => r.effectiveStatus == RequestStatus.newReq)
                     .length;
                 final items = <_NavItem>[
-                  const _NavItem(
+                  _NavItem(
                     icon: Icons.grid_view_outlined,
                     selectedIcon: Icons.grid_view_rounded,
-                    label: 'الخدمات',
+                    label: tr('الخدمات', 'Services'),
                     colors: [AppColors.teal, AppColors.mint],
                   ),
-                  const _NavItem(
+                  _NavItem(
                     icon: Icons.receipt_long_outlined,
                     selectedIcon: Icons.receipt_long_rounded,
-                    label: 'طلباتي',
+                    label: tr('طلباتي', 'Requests'),
                     colors: [AppColors.violet, AppColors.sky],
                   ),
                   if (isProvider)
                     _NavItem(
                       icon: Icons.work_outline_rounded,
                       selectedIcon: Icons.work_rounded,
-                      label: 'الواردة',
+                      label: tr('الواردة', 'Inbox'),
                       colors: const [AppColors.orange, AppColors.pink],
                       badge: newCount,
                     ),
-                  const _NavItem(
+                  _NavItem(
                     icon: Icons.person_outline_rounded,
                     selectedIcon: Icons.person_rounded,
-                    label: 'حسابي',
+                    label: tr('حسابي', 'Account'),
                     colors: [AppColors.sky, AppColors.violet],
                   ),
                 ];
