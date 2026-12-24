@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/locale_controller.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -242,8 +243,8 @@ class ServiceTile extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                const Text(
-                                  'اطلب الآن',
+                                Text(
+                                  tr('اطلب الآن', 'Order now'),
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 12,
