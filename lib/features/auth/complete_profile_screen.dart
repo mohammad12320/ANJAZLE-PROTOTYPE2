@@ -182,112 +182,265 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     }
   }
 
+  static const Map<String, IconData> _serviceIcons = {
+    'ac_tech': Icons.ac_unit,
+    'carpenter': Icons.carpenter,
+    'blacksmith': Icons.hardware,
+    'electrician': Icons.electrical_services,
+    'mechanic': Icons.car_repair,
+    'plumber': Icons.plumbing,
+    'developer': Icons.code,
+    'tutor': Icons.menu_book,
+  };
+
+  Widget _section(BuildContext context, String title, {String? hint}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 26, bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          if (hint != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(hint, style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('إكمال الملف الشخصي')),
+        appBar: AppBar(title: const Text('إنشاء حسابك')),
         body: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              SwitchListTile(
-                title: const Text('التسجيل كمزوّد خدمة'),
-                subtitle: const Text('فعّل الخيار إذا كنت ترغب باستقبال طلبات العملاء'),
-                value: _isProvider,
-                onChanged: (v) {
-                  setState(() => _isProvider = v);
-                  if (v && _lat == null) _detectLocation();
-                },
+              Text(
+                'كيف تريد استخدام أنجز لي؟',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _RoleCard(
+                      icon: Icons.search,
+                      title: 'أبحث عن خدمة',
+                      subtitle: 'اطلب فنياً موثّقاً',
+                      selected: !_isProvider,
+                      onTap: () => setState(() => _isProvider = false),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _RoleCard(
+                      icon: Icons.handyman,
+                      title: 'أقدّم خدمة',
+                      subtitle: 'استقبل طلبات العملاء',
+                      selected: _isProvider,
+                      onTap: () {
+                        setState(() => _isProvider = true);
+                        if (_lat == null) _detectLocation();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              _section(context, 'بياناتك'),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'الاسم الكامل'),
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(labelText: 'الاسم الكامل', prefixIcon: Icon(Icons.person_outline)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'أدخل الاسم' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'رقم الهاتف'),
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(labelText: 'رقم الهاتف', prefixIcon: Icon(Icons.phone_outlined)),
                 validator: (v) => (v == null || v.trim().length < 8) ? 'أدخل رقم هاتف صحيح' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _cityCtrl,
-                decoration: const InputDecoration(labelText: 'المدينة'),
+                decoration: const InputDecoration(labelText: 'المدينة', prefixIcon: Icon(Icons.location_city_outlined)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'أدخل المدينة' : null,
               ),
               if (_isProvider) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: _selectedService,
-                  decoration: const InputDecoration(labelText: 'نوع الخدمة'),
-                  items: ServiceCatalog.all
-                      .map((s) => DropdownMenuItem(value: s.id, child: Text('${s.emoji} ${s.title}')))
-                      .toList(),
-                  onChanged: (v) => setState(() => _selectedService = v ?? 'plumber'),
+                _section(context, 'ما هو اختصاصك؟', hint: 'اختر الخدمة التي تقدّمها'),
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.05,
+                  children: [
+                    for (final s in ServiceCatalog.all)
+                      _SpecialtyTile(
+                        icon: _serviceIcons[s.id] ?? Icons.build,
+                        label: s.title,
+                        selected: _selectedService == s.id,
+                        onTap: () => setState(() => _selectedService = s.id),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 12),
+                _section(context, 'عن خبرتك'),
                 TextFormField(
                   controller: _bioCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'نبذة مختصرة عن خبرتك'),
-                  validator: (v) => (_isProvider && (v == null || v.trim().isEmpty))
-                      ? 'أدخل نبذة مختصرة'
-                      : null,
-                ),
-                const SizedBox(height: 12),
-                if (AppConfig.storageUploads)
-                OutlinedButton.icon(
-                  onPressed: _pickDocument,
-                  icon: const Icon(Icons.badge_outlined),
-                  label: Text(
-                    _verificationDoc == null
-                        ? 'إرفاق صورة الهوية أو الرخصة'
-                        : 'تم إرفاق المستند ✓',
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'نبذة مختصرة',
+                    hintText: 'مثال: خبرة 8 سنوات في صيانة التمديدات الصحية',
                   ),
-                )
+                  validator: (v) => (_isProvider && (v == null || v.trim().isEmpty)) ? 'أدخل نبذة مختصرة' : null,
+                ),
+                _section(context, 'التوثيق', hint: 'يظهر حسابك للعملاء بعد التحقق منه'),
+                if (AppConfig.storageUploads)
+                  OutlinedButton.icon(
+                    onPressed: _pickDocument,
+                    icon: Icon(_verificationDoc == null ? Icons.badge_outlined : Icons.check_circle),
+                    label: Text(
+                      _verificationDoc == null ? 'إرفاق صورة الهوية أو الرخصة' : 'تم إرفاق المستند',
+                    ),
+                  )
                 else
                   const Text(
                     'سيتواصل معك فريقنا لتوثيق حسابك قبل ظهورك للعملاء.',
                     style: TextStyle(height: 1.5),
                   ),
               ],
-              const SizedBox(height: 12),
+              _section(
+                context,
+                _isProvider ? 'موقع عملك' : 'موقعك (اختياري)',
+                hint: _isProvider
+                    ? 'يستخدمه التطبيق ليصلك العملاء القريبون منك'
+                    : 'يمكنك تحديده لاحقاً عند طلب الخدمة',
+              ),
               OutlinedButton.icon(
                 onPressed: _locating ? null : _detectLocation,
                 icon: _locating
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.my_location),
-                label: Text(
-                  _lat == null
-                      ? 'تحديد موقعي الحالي (اختياري للعميل)'
-                      : 'تم تحديد الموقع: ${_lat!.toStringAsFixed(4)}, ${_lon!.toStringAsFixed(4)}',
-                ),
+                    : Icon(_lat == null ? Icons.my_location : Icons.check_circle),
+                label: Text(_lat == null ? 'تحديد موقعي الحالي' : 'تم تحديد الموقع'),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'لن نطلب تحديث موقعك باستمرار. يمكنك عدم مشاركة موقعك كعميل وتحديده لاحقاً.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
               FilledButton(
                 onPressed: _saving ? null : _save,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 child: _saving
                     ? const SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('حفظ ومتابعة'),
+                    : Text(_isProvider ? 'سجّل كمقدّم خدمة' : 'ابدأ'),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+        decoration: BoxDecoration(
+          color: selected ? cs.primary.withValues(alpha: .10) : cs.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? cs.primary : cs.outlineVariant, width: selected ? 2 : 1),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 30, color: selected ? cs.primary : cs.onSurfaceVariant),
+            const SizedBox(height: 10),
+            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecialtyTile extends StatelessWidget {
+  const _SpecialtyTile({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: selected ? cs.primary.withValues(alpha: .12) : cs.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: selected ? cs.primary : cs.outlineVariant, width: selected ? 2 : 1),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 26, color: selected ? cs.primary : cs.onSurfaceVariant),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w500),
+            ),
+          ],
         ),
       ),
     );
