@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/ui/app_colors.dart';
@@ -30,10 +31,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   bool _sending = false;
 
   static const _whenOptions = <String, String>{
-    'now': '⚡ الآن',
-    'today': '📅 اليوم',
-    'tomorrow': '🌅 غدًا',
-    'week': '🗓️ هذا الأسبوع',
+    'now': 'الآن',
+    'today': 'اليوم',
+    'tomorrow': 'غدًا',
+    'week': 'هذا الأسبوع',
   };
 
   @override
@@ -95,7 +96,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
 
       if (!mounted) return;
       Confetti.burst(context);
-      showAppSnack(context, 'تم إرسال الطلب بنجاح 🎉');
+      showAppSnack(context, 'تم إرسال الطلب بنجاح');
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {
       if (!mounted) return;
@@ -138,7 +139,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                         color: Colors.white.withValues(alpha: .25),
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Text(cat.emoji, style: const TextStyle(fontSize: 28)),
+                      child: AppGlyph('svc:${cat.id}', size: 28),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -243,7 +244,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _picked == null ? 'حدّد موقعك على الخريطة' : 'تم تحديد الموقع ✓',
+                              _picked == null ? 'حدّد موقعك على الخريطة' : 'تم تحديد الموقع',
                               style: const TextStyle(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 2),
