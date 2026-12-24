@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'glyph.dart';
+import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 import 'motion.dart';
@@ -145,8 +147,18 @@ class ServiceTile extends StatelessWidget {
   final bool wide;
   final int index;
 
+  String get _photoPath => 'assets/images/services/$serviceId.jpg';
+
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder<Set<String>>(
+      future: _ServicePhotos.load(),
+      builder: (context, snap) =>
+          _buildTile(context, snap.data?.contains(_photoPath) ?? false),
+    );
+  }
+
+  Widget _buildTile(BuildContext context, bool hasPhoto) {
     final cols = AppColors.serviceColors(serviceId);
     final a = cols.first;
     final b = cols.last;
@@ -176,18 +188,33 @@ class ServiceTile extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Huge faded emoji as a watermark.
+              if (hasPhoto) ...[
+                Positioned.fill(
+                  child: Image.asset(_photoPath, fit: BoxFit.cover, cacheWidth: 800),
+                ),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x1A000000), Color(0xB8000000)],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              // Huge faded emoji as a watermark (hidden when a photo exists).
+              if (!hasPhoto)
               Positioned(
                 left: -14,
                 bottom: -26,
                 child: Transform.rotate(
                   angle: -.2,
-                  child: Text(
-                    emoji,
-                    style: TextStyle(
-                      fontSize: wide ? 104 : 112,
-                      color: Colors.white.withValues(alpha: .20),
-                    ),
+                  child: AppGlyph(
+                    'svc:$serviceId',
+                    size: wide ? 104 : 112,
+                    color: Colors.white.withValues(alpha: .20),
                   ),
                 ),
               ),
@@ -196,7 +223,7 @@ class ServiceTile extends StatelessWidget {
                 child: wide
                     ? Row(
                         children: [
-                          Text(emoji, style: const TextStyle(fontSize: 38)),
+                          hasPhoto ? const SizedBox.shrink() : AppGlyph('svc:$serviceId', size: 38, color: Colors.white),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -233,7 +260,7 @@ class ServiceTile extends StatelessWidget {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(emoji, style: const TextStyle(fontSize: 36)),
+                          hasPhoto ? const SizedBox.shrink() : AppGlyph('svc:$serviceId', size: 36, color: Colors.white),
                           const Spacer(),
                           Text(
                             title,
@@ -255,6 +282,16 @@ class ServiceTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Finds which service photos exist in assets/images/services/ (cached).
+class _ServicePhotos {
+  static Future<Set<String>>? _future;
+
+  static Future<Set<String>> load() => _future ??=
+      AssetManifest.loadFromAssetBundle(rootBundle)
+          .then((m) => m.listAssets().toSet())
+          .catchError((Object _) => <String>{});
 }
 
 /// One message of a [LiveTile].
@@ -355,7 +392,7 @@ class _LiveTileState extends State<LiveTile> {
           child: Row(
             key: ValueKey<int>(_i),
             children: [
-              Text(face.emoji, style: const TextStyle(fontSize: 38)),
+              AppGlyph(face.emoji, size: 38, color: Colors.white),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
