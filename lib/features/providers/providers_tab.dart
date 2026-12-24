@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/services/favorites_controller.dart';
 import '../../core/ui/glyph.dart';
 import '../../core/ui/app_colors.dart';
 import '../../core/ui/motion.dart';
@@ -7,6 +8,7 @@ import '../../core/utils/friendly_error.dart';
 import '../../data/models/service_catalog.dart';
 import '../../data/repositories/provider_repository.dart';
 import '../maps/providers_map_screen.dart';
+import 'provider_profile_screen.dart';
 
 class ProvidersTab extends StatefulWidget {
   final String serviceId;
@@ -37,13 +39,41 @@ class _ProvidersTabState extends State<ProvidersTab> {
   late bool _sortByRating = !_hasLocation;
   double _radiusKm = 25.0;
   ProviderItem? _selected;
+  String _search = '';
+  bool _onlyFavorites = false;
 
   bool get _hasLocation => widget.userLat != null && widget.userLon != null;
 
   @override
   void initState() {
     super.initState();
+    FavoritesController.load();
     _load();
+  }
+
+  List<ProviderItem> get _visible {
+    final favs = FavoritesController.ids.value;
+    return _providers.where((p) {
+      if (_onlyFavorites && !favs.contains(p.id)) return false;
+      if (_search.isEmpty) return true;
+      return p.name.toLowerCase().contains(_search) ||
+          p.city.toLowerCase().contains(_search) ||
+          p.bio.toLowerCase().contains(_search);
+    }).toList();
+  }
+
+  void _openProfile(ProviderItem p) {
+    Navigator.of(context).push(
+      SmoothPageRoute<void>(
+        builder: (_) => ProviderProfileScreen(
+          provider: p,
+          onRequest: () {
+            Navigator.of(context).pop();
+            widget.onSelectProvider(p);
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -167,6 +197,33 @@ class _ProvidersTabState extends State<ProvidersTab> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+                      decoration: const InputDecoration(
+                        hintText: 'ابحث بالاسم أو المدينة',
+                        prefixIcon: Icon(Icons.search),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    avatar: const Icon(Icons.favorite, size: 16, color: Colors.redAccent),
+                    label: const Text('المفضلة'),
+                    selected: _onlyFavorites,
+                    onSelected: (v) {
+                      Haptic.tap();
+                      setState(() => _onlyFavorites = v);
+                    },
+                  ),
+                ],
+              ),
+            ),
             Expanded(child: _buildBody()),
           ],
         ),
@@ -218,15 +275,25 @@ class _ProvidersTabState extends State<ProvidersTab> {
             : null,
       );
     }
+    final list = _visible;
+    if (list.isEmpty) {
+      return EmptyState(
+        emoji: '🔍',
+        title: _onlyFavorites ? 'لا توجد مفضلة بعد' : 'لا نتائج مطابقة لبحثك',
+        subtitle: _onlyFavorites
+            ? 'اضغط على القلب في بطاقة المقدّم لحفظه هنا.'
+            : 'جرّب كلمات أخرى.',
+      );
+    }
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        itemCount: _providers.length,
+        itemCount: list.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final p = _providers[index];
+          final p = list[index];
           return FadeSlideIn.staggered(
             key: ValueKey(p.id),
             index: index,
@@ -234,6 +301,7 @@ class _ProvidersTabState extends State<ProvidersTab> {
               provider: p,
               selected: _selected?.id == p.id,
               onTap: () => setState(() => _selected = p),
+              onProfile: () => _openProfile(p),
             ),
           );
         },
@@ -247,11 +315,13 @@ class _ProviderTile extends StatelessWidget {
     required this.provider,
     required this.selected,
     required this.onTap,
+    required this.onProfile,
   });
 
   final ProviderItem provider;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -362,6 +432,33 @@ class _ProviderTile extends StatelessWidget {
                   ),
                 ),
               ),
+            const SizedBox(width: 2),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueListenableBuilder<Set<String>>(
+                  valueListenable: FavoritesController.ids,
+                  builder: (context, favs, _) {
+                    final fav = favs.contains(p.id);
+                    return IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
+                      icon: Icon(
+                        fav ? Icons.favorite : Icons.favorite_border,
+                        color: fav ? Colors.redAccent : null,
+                      ),
+                      onPressed: () => FavoritesController.toggle(p.id),
+                    );
+                  },
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'عرض الملف الشخصي',
+                  icon: const Icon(Icons.account_circle_outlined),
+                  onPressed: onProfile,
+                ),
+              ],
+            ),
           ],
         ),
       ),
