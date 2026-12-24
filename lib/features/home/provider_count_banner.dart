@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../core/services/locale_controller.dart';
 import 'package:flutter/material.dart';
 
 /// Shows how many verified service providers are on the platform.
@@ -29,6 +30,7 @@ class _ProviderCountBannerState extends State<ProviderCountBanner> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    Localizations.localeOf(context); // rebuild when the language changes
     return FutureBuilder<int?>(
       future: _future,
       builder: (context, snap) {
@@ -49,7 +51,7 @@ class _ProviderCountBannerState extends State<ProviderCountBanner> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '$n مقدّم خدمة موثّق على أنجز لي',
+                    tr('$n مقدّم خدمة موثّق على أنجز لي', '$n verified providers on Anjezli'),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
