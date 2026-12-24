@@ -14,6 +14,7 @@ import '../maps/live_tracking_service.dart';
 import '../maps/request_tracking_screen.dart';
 import '../requests/request_actions.dart';
 import '../requests/request_card.dart';
+import '../subscription/subscription_expiry_banner.dart';
 
 class ProviderInboxTab extends StatefulWidget {
   const ProviderInboxTab({super.key});
@@ -136,7 +137,10 @@ class _ProviderInboxTabState extends State<ProviderInboxTab> {
           ),
         ],
       ),
-      body: StreamBuilder<List<ServiceRequest>>(
+      body: Column(
+        children: [
+          const SubscriptionExpiryBanner(),
+          Expanded(child: StreamBuilder<List<ServiceRequest>>(
         stream: _reqRepo.watchProviderInbox(_uid),
         builder: (context, snap) {
           if (snap.hasError) {
@@ -219,6 +223,8 @@ class _ProviderInboxTabState extends State<ProviderInboxTab> {
             },
           );
         },
+      )),
+        ],
       ),
     );
   }
