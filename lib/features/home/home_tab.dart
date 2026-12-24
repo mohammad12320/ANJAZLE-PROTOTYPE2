@@ -6,6 +6,7 @@ import '../../core/ui/app_colors.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/tiles.dart';
 import '../../core/ui/widgets.dart';
+import 'provider_count_banner.dart';
 import '../maps/map_utils.dart';
 import '../maps/providers_map_screen.dart';
 import '../../data/repositories/provider_repository.dart';
@@ -172,6 +173,7 @@ class _HomeTabState extends State<HomeTab> {
     final rows = <Widget>[
       LiveTile(faces: _liveFaces(), onTap: _liveTileTap),
       const SizedBox(height: 12),
+      const ProviderCountBanner(),
     ];
     var pos = 0;
     var r = 0;
@@ -295,7 +297,7 @@ class _HomeTabState extends State<HomeTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userName == null || userName.isEmpty ? 'أهلاً بك 👋' : 'أهلاً، $userName 👋',
+                      userName == null || userName.isEmpty ? 'أهلاً بك' : 'أهلاً، $userName',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineMedium?.copyWith(
