@@ -83,7 +83,13 @@ class _MyRequestsTabState extends State<MyRequestsTab> {
     final reviewCtrl = TextEditingController();
     bool sending = false;
 
-    const faces = ['😞', '😕', '🙂', '😃', '🤩'];
+    const faces = [
+      Icons.sentiment_very_dissatisfied,
+      Icons.sentiment_dissatisfied,
+      Icons.sentiment_neutral,
+      Icons.sentiment_satisfied,
+      Icons.sentiment_very_satisfied,
+    ];
     const words = ['سيّئ', 'مقبول', 'جيد', 'ممتاز', 'رائع جداً!'];
 
     final sent = await showDialog<bool>(
@@ -98,10 +104,11 @@ class _MyRequestsTabState extends State<MyRequestsTab> {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                child: Text(
+                child: Icon(
                   faces[stars - 1],
                   key: ValueKey(stars),
-                  style: const TextStyle(fontSize: 54),
+                  size: 54,
+                  color: AppColors.sun,
                 ),
               ),
               Text(words[stars - 1], style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -173,7 +180,7 @@ class _MyRequestsTabState extends State<MyRequestsTab> {
     reviewCtrl.dispose();
     if (sent == true && mounted) {
       Confetti.burst(context);
-      showAppSnack(context, 'شكراً لتقييمك 💚');
+      showAppSnack(context, 'شكراً لتقييمك');
     }
   }
 
