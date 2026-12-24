@@ -62,6 +62,72 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
     });
   }
 
+  Widget _reviewRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 72,
+              child: Text(label, style: TextStyle(color: Theme.of(context).hintColor)),
+            ),
+            Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w700))),
+          ],
+        ),
+      );
+
+  /// Shows a summary so the customer can check the request before sending it.
+  Future<void> _review() async {
+    if (_sending) return;
+    if (_addressCtrl.text.trim().length < 5) {
+      showAppSnack(context, 'اكتب عنوان تنفيذ الخدمة أو حدّده على الخريطة', error: true);
+      return;
+    }
+    final desc = _descCtrl.text.trim();
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'مراجعة الطلب',
+                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 12),
+                _reviewRow('المقدّم', widget.provider.name),
+                _reviewRow('الموعد', _whenOptions[_when] ?? ''),
+                _reviewRow('العنوان', _addressCtrl.text.trim()),
+                if (desc.isNotEmpty) _reviewRow('الوصف', desc),
+                const SizedBox(height: 16),
+                GradientButton(
+                  label: 'تأكيد وإرسال',
+                  icon: Icons.check_rounded,
+                  onPressed: () => Navigator.pop(ctx, true),
+                ),
+                const SizedBox(height: 4),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('تعديل'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (ok == true && mounted) await _submit();
+  }
+
   Future<void> _submit() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -287,7 +353,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                 label: 'تأكيد وإرسال الطلب',
                 icon: Icons.send_rounded,
                 busy: _sending,
-                onPressed: _submit,
+                onPressed: _review,
               ),
             ),
           ],
