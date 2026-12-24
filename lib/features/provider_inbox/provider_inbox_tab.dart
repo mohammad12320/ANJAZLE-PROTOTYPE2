@@ -53,7 +53,7 @@ class _ProviderInboxTabState extends State<ProviderInboxTab> {
       final phone = (contact.data()?['phone'] ?? '') as String;
       await _reqRepo.acceptRequest(requestId: r.id, providerPhone: phone);
       Haptic.success();
-      if (mounted) showAppSnack(context, 'تم قبول الطلب ✓');
+      if (mounted) showAppSnack(context, 'تم قبول الطلب');
     });
   }
 
