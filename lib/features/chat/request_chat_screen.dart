@@ -177,8 +177,8 @@ class _RequestChatScreenState extends State<RequestChatScreen> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final otherName = _isCustomer ? _req.providerName : _req.customerName;
     final quick = _isCustomer
-        ? const ['أنا بانتظارك 👋', 'ممكن تتصل فيني؟', 'شكراً 🙏']
-        : const ['في الطريق إليك 🚗', 'أحتاج تفاصيل أكثر', 'وصلت 📍'];
+        ? const ['أنا بانتظارك', 'ممكن تتصل فيني؟', 'شكراً']
+        : const ['في الطريق إليك', 'أحتاج تفاصيل أكثر', 'وصلت'];
 
     return Directionality(
       textDirection: TextDirection.rtl,
