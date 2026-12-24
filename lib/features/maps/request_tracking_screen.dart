@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -227,7 +228,7 @@ class _RequestTrackingScreenState extends State<RequestTrackingScreen>
         alignment: Alignment.topCenter,
         child: PinMarker(
           color: AppColors.serviceColors(_req.serviceId).first,
-          label: cat.emoji,
+          label: 'svc:${cat.id}',
           selected: true,
         ),
       ));
@@ -411,7 +412,7 @@ class _RequestTrackingScreenState extends State<RequestTrackingScreen>
                       ),
                       child: Row(
                         children: [
-                          Text(cat.emoji, style: const TextStyle(fontSize: 20)),
+                          AppGlyph('svc:${cat.id}', size: 20),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
