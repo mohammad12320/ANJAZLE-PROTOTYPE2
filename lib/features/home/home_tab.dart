@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../core/services/locale_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,6 +8,7 @@ import '../../core/ui/motion.dart';
 import '../../core/ui/tiles.dart';
 import '../../core/ui/widgets.dart';
 import 'provider_count_banner.dart';
+import '../../core/ui/quick_settings_sheet.dart';
 import '../maps/map_utils.dart';
 import '../maps/providers_map_screen.dart';
 import '../../data/repositories/provider_repository.dart';
@@ -65,13 +67,13 @@ class _HomeTabState extends State<HomeTab> {
       if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever || permission == LocationPermission.unableToDetermine) {
         if (mounted && showMessage) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('لم يُسمح بالوصول إلى الموقع. يمكنك استخدام التطبيق، لكن لن تظهر الخدمات الأقرب.')),
+          SnackBar(content: Text(tr('لم يُسمح بالوصول إلى الموقع. يمكنك استخدام التطبيق، لكن لن تظهر الخدمات الأقرب.', 'Location access was denied. You can still use the app, but nearby services won\'t show.'))),
         );
         return false;
       }
       if (!await Geolocator.isLocationServiceEnabled()) {
         if (mounted && showMessage) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('خدمة الموقع (GPS) مغلقة. فعّلها لعرض الخدمات القريبة.')),
+          SnackBar(content: Text(tr('خدمة الموقع (GPS) مغلقة. فعّلها لعرض الخدمات القريبة.', 'GPS is off. Turn it on to see nearby services.'))),
         );
         return false;
       }
@@ -88,7 +90,7 @@ class _HomeTabState extends State<HomeTab> {
       setState(() { _lat = position.latitude; _lon = position.longitude; });
       return true;
     } catch (_) {
-      if (mounted && showMessage) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر تحديد الموقع. حاول مرة أخرى لاحقاً.')));
+      if (mounted && showMessage) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('تعذّر تحديد الموقع. حاول مرة أخرى لاحقاً.', 'Could not get your location. Try again later.'))));
       return false;
     } finally {
       if (mounted) setState(() => _locationLoading = false);
@@ -109,7 +111,7 @@ class _HomeTabState extends State<HomeTab> {
       setState(() { _nearbyProviders = providers; _nearbyLoading = false; });
     } catch (_) {
       if (!mounted) return;
-      setState(() { _nearbyError = 'تعذّر تحميل مقدمي الخدمة القريبين'; _nearbyLoading = false; });
+      setState(() { _nearbyError = tr('تعذّر تحميل مقدمي الخدمة القريبين', 'Could not load nearby providers'); _nearbyLoading = false; });
     }
   }
 
@@ -122,7 +124,7 @@ class _HomeTabState extends State<HomeTab> {
   Future<void> _openProviderOnMaps(ProviderItem provider) async {
     final ok = await MapLinks.directions(provider.location.latitude, provider.location.longitude);
     if (!ok && mounted) {
-      showAppSnack(context, 'تعذّر فتح خرائط Google على هذا الجهاز.', error: true);
+      showAppSnack(context, tr('تعذّر فتح خرائط Google على هذا الجهاز.', 'Could not open Google Maps on this device.'), error: true);
     }
   }
 
@@ -134,7 +136,7 @@ class _HomeTabState extends State<HomeTab> {
         providers: _nearbyProviders,
         userLat: _lat,
         userLon: _lon,
-        title: 'الأقرب إليك',
+        title: tr('الأقرب إليك', 'Nearest to you'),
       ),
     ));
   }
@@ -142,20 +144,20 @@ class _HomeTabState extends State<HomeTab> {
   List<LiveFace> _liveFaces() {
     final n = _nearbyProviders.length;
     return [
-      const LiveFace(emoji: '🛠️', title: 'اطلب فنياً بدقائق', subtitle: 'فنيون موثّقون حولك وجاهزون'),
+      LiveFace(emoji: '🛠️', title: tr('اطلب فنياً بدقائق', 'Book a pro in minutes'), subtitle: tr('فنيون موثّقون حولك وجاهزون', 'Verified pros ready near you')),
       if (n > 0)
         LiveFace(
           emoji: '📍',
-          title: n == 1 ? 'فني قريب منك الآن' : '$n من الفنيين القريبين منك',
-          subtitle: 'اضغط لعرضهم على الخريطة',
+          title: n == 1 ? tr('فني قريب منك الآن', '1 pro near you now') : tr('$n من الفنيين القريبين منك', '$n pros near you'),
+          subtitle: tr('اضغط لعرضهم على الخريطة', 'Tap to see them on the map'),
         )
       else
         LiveFace(
           emoji: '📍',
-          title: _lat == null ? 'فعّل موقعك' : 'نبحث لك عن الأقرب',
-          subtitle: 'لنعرض لك أقرب الفنيين إليك',
+          title: _lat == null ? tr('فعّل موقعك', 'Turn on location') : tr('نبحث لك عن الأقرب', 'Finding the nearest'),
+          subtitle: tr('لنعرض لك أقرب الفنيين إليك', 'So we can show pros near you'),
         ),
-      const LiveFace(emoji: '🗺️', title: 'تتبّع فنيك مباشرة', subtitle: 'على الخريطة لحظة بلحظة'),
+      LiveFace(emoji: '🗺️', title: tr('تتبّع فنيك مباشرة', 'Track your pro live'), subtitle: tr('على الخريطة لحظة بلحظة', 'On the map, in real time')),
     ];
   }
 
@@ -246,12 +248,14 @@ class _HomeTabState extends State<HomeTab> {
     final colors = theme.colorScheme;
     final query = _query.trim().toLowerCase();
     final items = ServiceCatalog.all
-        .where((s) => query.isEmpty || s.title.toLowerCase().contains(query))
+        .where((s) => query.isEmpty || s.titleAr.contains(query) || s.titleEn.toLowerCase().contains(query))
         .toList();
     final userName = FirebaseAuth.instance.currentUser?.displayName?.trim();
 
+    Localizations.localeOf(context); // rebuild when the language changes
+
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: LocaleController.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 18,
@@ -270,14 +274,20 @@ class _HomeTabState extends State<HomeTab> {
               child: const Icon(Icons.handyman_rounded, color: Colors.white, size: 23),
             ),
             const SizedBox(width: 11),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('أنجز لي', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
-              Text('خدمات تثق بها', style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
-            ]),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('أنجز لي', 'Anjezli'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+              Text(tr('خدمات تثق بها', 'Services you trust'), style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+            ])),
           ]),
           actions: [
             IconButton.filledTonal(
-              tooltip: 'تحديث الموقع',
+              tooltip: tr('اللغة والمظهر', 'Language and theme'),
+              onPressed: () => showQuickSettings(context),
+              icon: const Icon(Icons.tune_rounded),
+            ),
+            const SizedBox(width: 6),
+            IconButton.filledTonal(
+              tooltip: tr('تحديث الموقع', 'Update location'),
               onPressed: _locationLoading ? null : () async {
                 final ok = await _ensureLocation(refresh: true);
                 if (ok) await _loadNearbyProviders();
@@ -297,8 +307,8 @@ class _HomeTabState extends State<HomeTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userName == null || userName.isEmpty ? 'أهلاً بك' : 'أهلاً، $userName',
-                      maxLines: 1,
+                      userName == null || userName.isEmpty ? tr('أهلاً بك', 'Welcome') : tr('أهلاً، $userName', 'Hello, $userName'),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w300,
@@ -307,7 +317,7 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text('خلّص شغلك بسهولة… اطلب الخدمة المناسبة',
+                    Text(tr('خلّص شغلك بسهولة… اطلب الخدمة المناسبة', 'Get it done easily. Request the right service'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
                     const SizedBox(height: 18),
                     Container(
@@ -319,21 +329,21 @@ class _HomeTabState extends State<HomeTab> {
                         boxShadow: [BoxShadow(color: const Color(0xFF0B7773).withValues(alpha: .16), blurRadius: 22, offset: const Offset(0, 10))],
                       ),
                       child: Stack(children: [
-                        Positioned(left: -8, bottom: -22,
+                        PositionedDirectional(end: -8, bottom: -22,
                           child: Floaty(distance: 5, child: Icon(Icons.home_repair_service_rounded, size: 112, color: Colors.white.withValues(alpha: .10)))),
                         Row(children: [
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(30)),
-                              child: const Text('خدمات حولك', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                              child: Text(tr('خدمات حولك', 'Services around you'), style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                             ),
                             const SizedBox(height: 10),
-                            const Text('محتاج فني؟\nإحنا بنسهّلها عليك',
+                            Text(tr('محتاج فني؟\nإحنا بنسهّلها عليك', 'Need a pro?\nWe make it easy'),
                               style: TextStyle(color: Colors.white, fontSize: 20, height: 1.35, fontWeight: FontWeight.w900)),
                             const SizedBox(height: 7),
                             Text(
-                              _lat == null ? 'فعّل موقعك لتشوف المسافة لمقدمي الخدمة القريبين' : 'موقعك جاهز — اعثر على مقدم الخدمة الأقرب',
+                              _lat == null ? tr('فعّل موقعك لتشوف المسافة لمقدمي الخدمة القريبين', 'Turn on location to see distances') : tr('موقعك جاهز — اعثر على مقدم الخدمة الأقرب', 'Location ready. Find the nearest provider'),
                               style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.5),
                             ),
                             const SizedBox(height: 13),
@@ -350,7 +360,7 @@ class _HomeTabState extends State<HomeTab> {
                               icon: _locationLoading
                                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                                   : Icon(_lat == null ? Icons.location_on_rounded : Icons.check_circle_rounded, size: 17),
-                              label: Text(_locationLoading ? 'جارٍ تحديد الموقع' : _lat == null ? 'تحديد موقعي' : 'تم تحديد الموقع'),
+                              label: Text(_locationLoading ? tr('جارٍ تحديد الموقع', 'Locating') : _lat == null ? tr('تحديد موقعي', 'Set my location') : tr('تم تحديد الموقع', 'Location set')),
                             ),
                           ])),
                         ]),
@@ -358,20 +368,20 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     const SizedBox(height: 22),
                     Row(children: [
-                      Expanded(child: Text('الأقرب إليك', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
+                      Expanded(child: Text(tr('الأقرب إليك', 'Nearest to you'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
                       if (_nearbyProviders.isNotEmpty) TextButton.icon(
                         onPressed: _openNearbyMap,
                         icon: const Icon(Icons.map_rounded, size: 17),
-                        label: const Text('الخريطة'),
+                        label: Text(tr('الخريطة', 'Map')),
                       ),
                       if (_lat != null) TextButton.icon(
                         onPressed: _nearbyLoading ? null : _loadNearbyProviders,
                         icon: const Icon(Icons.refresh_rounded, size: 17),
-                        label: const Text('تحديث'),
+                        label: Text(tr('تحديث', 'Refresh')),
                       ),
                     ]),
                     const SizedBox(height: 4),
-                    Text('مقدمو خدمة موثّقون بالقرب من موقعك', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    Text(tr('مقدمو خدمة موثّقون بالقرب من موقعك', 'Verified providers near your location'), style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                     const SizedBox(height: 11),
                     SizedBox(
                       height: 172,
@@ -384,9 +394,9 @@ class _HomeTabState extends State<HomeTab> {
                           : _lat == null
                               ? _NearbyEmptyCard(
                                   icon: Icons.location_off_rounded,
-                                  title: 'فعّل موقعك لاكتشاف الأقرب',
-                                  subtitle: 'لن نمنعك من استخدام التطبيق إذا رفضت مشاركة الموقع.',
-                                  actionLabel: 'تحديد موقعي',
+                                  title: tr('فعّل موقعك لاكتشاف الأقرب', 'Turn on location to discover'),
+                                  subtitle: tr('لن نمنعك من استخدام التطبيق إذا رفضت مشاركة الموقع.', 'You can use the app without sharing location.'),
+                                  actionLabel: tr('تحديد موقعي', 'Set my location'),
                                   onAction: () async {
                                     final ok = await _ensureLocation(refresh: true);
                                     if (ok) await _loadNearbyProviders();
@@ -396,15 +406,15 @@ class _HomeTabState extends State<HomeTab> {
                                   ? _NearbyEmptyCard(
                                       icon: Icons.wifi_off_rounded,
                                       title: _nearbyError!,
-                                      subtitle: 'تحقق من الاتصال وحاول مجدداً.',
-                                      actionLabel: 'إعادة المحاولة',
+                                      subtitle: tr('تحقق من الاتصال وحاول مجدداً.', 'Check your connection and try again.'),
+                                      actionLabel: tr('إعادة المحاولة', 'Retry'),
                                       onAction: _loadNearbyProviders,
                                     )
                                   : _nearbyProviders.isEmpty
                                       ? _NearbyEmptyCard(
                                           icon: Icons.travel_explore_rounded,
-                                          title: 'لا يوجد مزود قريب حالياً',
-                                          subtitle: 'جرّب تصفح التصنيفات لرؤية جميع مقدمي الخدمة.',
+                                          title: tr('لا يوجد مزود قريب حالياً', 'No providers nearby yet'),
+                                          subtitle: tr('جرّب تصفح التصنيفات لرؤية جميع مقدمي الخدمة.', 'Browse categories to see all providers.'),
                                         )
                                       : ListView.separated(
                                           scrollDirection: Axis.horizontal,
@@ -441,24 +451,24 @@ class _HomeTabState extends State<HomeTab> {
                                                     const Spacer(),
                                                     Row(children: [
                                                       const Icon(Icons.star_rounded, color: Colors.amber, size: 17),
-                                                      Text(provider.ratingCount == 0 ? ' جديد' : ' ${provider.rating.toStringAsFixed(1)}'),
+                                                      Text(provider.ratingCount == 0 ? tr(' جديد', ' New') : ' ${provider.rating.toStringAsFixed(1)}'),
                                                       const SizedBox(width: 10),
                                                       Icon(Icons.near_me_rounded, color: colors.secondary, size: 15),
-                                                      Text(' ${provider.distanceKm?.toStringAsFixed(1) ?? '—'} كم'),
+                                                      Text(' ${provider.distanceKm?.toStringAsFixed(1) ?? '—'} ${tr("كم", "km")}'),
                                                       const Spacer(),
-                                                      Text(provider.available ? 'متاح الآن' : 'غير متاح', style: TextStyle(color: provider.available ? Colors.green : colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
+                                                      Text(provider.available ? tr('متاح الآن', 'Available') : tr('غير متاح', 'Unavailable'), style: TextStyle(color: provider.available ? Colors.green : colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
                                                     ]),
                                                     const SizedBox(height: 8),
                                                     Row(children: [
                                                       Expanded(child: FilledButton.icon(
                                                         onPressed: () => _requestProvider(provider),
                                                         icon: const Icon(Icons.handyman_rounded, size: 16),
-                                                        label: const Text('اطلبه'),
+                                                        label: Text(tr('اطلبه', 'Request')),
                                                         style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
                                                       )),
                                                       const SizedBox(width: 7),
                                                       IconButton.outlined(
-                                                        tooltip: 'الاتجاهات على Google Maps',
+                                                        tooltip: tr('الاتجاهات على Google Maps', 'Directions in Google Maps'),
                                                         onPressed: () => _openProviderOnMaps(provider),
                                                         icon: const Icon(Icons.directions_rounded, size: 19),
                                                         visualDensity: VisualDensity.compact,
@@ -476,10 +486,10 @@ class _HomeTabState extends State<HomeTab> {
                       onChanged: (value) => setState(() => _query = value),
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
-                        hintText: 'ابحث عن سبّاك، نجّار، كهربائي…',
+                        hintText: tr('ابحث عن سبّاك، نجّار، كهربائي…', 'Search plumber, carpenter, electrician…'),
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _query.isEmpty ? null : IconButton(
-                          tooltip: 'مسح البحث',
+                          tooltip: tr('مسح البحث', 'Clear search'),
                           onPressed: () => setState(() => _query = ''),
                           icon: const Icon(Icons.close_rounded),
                         ),
@@ -487,15 +497,15 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     const SizedBox(height: 23),
                     Row(children: [
-                      Expanded(child: Text('اكتشف الخدمات', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w300, fontSize: 26))),
+                      Expanded(child: Text(tr('اكتشف الخدمات', 'Explore services'), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w300, fontSize: 26))),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(color: colors.secondary.withValues(alpha: .10), borderRadius: BorderRadius.circular(30)),
-                        child: Text('${items.length} تصنيفات', style: theme.textTheme.labelSmall?.copyWith(color: colors.secondary, fontWeight: FontWeight.w800)),
+                        child: Text(tr('${items.length} تصنيفات', '${items.length} categories'), style: theme.textTheme.labelSmall?.copyWith(color: colors.secondary, fontWeight: FontWeight.w800)),
                       ),
                     ]),
                     const SizedBox(height: 5),
-                    Text('اختار التصنيف، وشوف مقدمي الخدمة المتاحين',
+                    Text(tr('اختار التصنيف، وشوف مقدمي الخدمة المتاحين', 'Pick a category to see available providers'),
                       style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                     const SizedBox(height: 13),
                   ],
@@ -510,10 +520,10 @@ class _HomeTabState extends State<HomeTab> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.search_off_rounded, size: 54, color: colors.onSurfaceVariant),
                     const SizedBox(height: 10),
-                    const Text('ما لقينا تصنيف بهذا الاسم', style: TextStyle(fontWeight: FontWeight.w800)),
+                    Text(tr('ما لقينا تصنيف بهذا الاسم', 'No category with that name'), style: TextStyle(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 5),
-                    Text('جرّب كلمة ثانية أو اعرض كل الخدمات', style: TextStyle(color: colors.onSurfaceVariant)),
-                    TextButton(onPressed: () => setState(() => _query = ''), child: const Text('عرض كل الخدمات')),
+                    Text(tr('جرّب كلمة ثانية أو اعرض كل الخدمات', 'Try another word or show all services'), style: TextStyle(color: colors.onSurfaceVariant)),
+                    TextButton(onPressed: () => setState(() => _query = ''), child: Text(tr('عرض كل الخدمات', 'Show all services'))),
                   ]),
                 )),
               )
