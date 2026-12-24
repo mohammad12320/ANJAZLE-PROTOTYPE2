@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/services/locale_controller.dart';
 import 'core/services/theme_controller.dart';
 import 'firebase_options.dart';
 
@@ -69,6 +70,7 @@ Future<void> main() async {
   }
 
   await ThemeController.load();
+  await LocaleController.load();
 
   // 5. Start application
   runApp(const AnjezliApp());
