@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 
 import '../../core/ui/app_colors.dart';
 import '../../core/ui/widgets.dart';
@@ -80,7 +81,7 @@ class RequestCard extends StatelessWidget {
                 gradient: AppColors.serviceGradient(r.serviceId),
                 size: 48,
                 radius: 15,
-                child: Text(cat.emoji, style: const TextStyle(fontSize: 24)),
+                child: AppGlyph('svc:${cat.id}', size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
