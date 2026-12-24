@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/ui/glyph.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -81,7 +82,7 @@ class _ProvidersMapScreenState extends State<ProvidersMapScreen>
             },
             child: PinMarker(
               color: AppColors.serviceColors(p.service).first,
-              label: cat.emoji,
+              label: 'svc:${cat.id}',
               selected: selected,
               dimmed: !p.available,
             ),
@@ -333,7 +334,7 @@ class _ProviderCard extends StatelessWidget {
                 GradientBadge(
                   gradient: AppColors.serviceGradient(provider.service),
                   size: 48,
-                  child: Text(cat.emoji, style: const TextStyle(fontSize: 24)),
+                  child: AppGlyph('svc:${cat.id}', size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
